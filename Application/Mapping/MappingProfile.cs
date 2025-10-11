@@ -13,7 +13,9 @@ namespace Application.Mapping;
     {
         public MappingProfile()
         {
-            CreateMap<Hotel, HotelDto>();
+            CreateMap<HotelDto, Hotel>();
+            CreateMap<RoomDto, Room>();
+        CreateMap<Hotel, HotelDto>();
             CreateMap<Room, RoomDto>();
             CreateMap<Booking, BookingDto>();
             CreateMap<RegisterDto, AppUser>()
