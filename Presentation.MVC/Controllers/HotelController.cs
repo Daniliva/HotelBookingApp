@@ -1,5 +1,5 @@
-using Domain.Entities;
-using Domain.Interfaces;
+using Application.DTOs;
+using Application.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Caching.Memory;
@@ -10,13 +10,13 @@ namespace Presentation.MVC.Controllers
     [Authorize]
     public class HotelController : Controller
     {
-        private readonly IHotelRepository _hotelRepo;
+        private readonly IHotelService _hotelService;
         private readonly IMemoryCache _cache;
         private readonly ILogger<HotelController> _logger;
 
-        public HotelController(IHotelRepository hotelRepo, IMemoryCache cache, ILogger<HotelController> logger)
+        public HotelController(IHotelService hotelService, IMemoryCache cache, ILogger<HotelController> logger)
         {
-            _hotelRepo = hotelRepo;
+            _hotelService = hotelService;
             _cache = cache;
             _logger = logger;
         }
@@ -25,9 +25,9 @@ namespace Presentation.MVC.Controllers
         {
             _logger.LogInformation("Hotel index accessed at {Time}", DateTime.Now);
             var cacheKey = "HotelsList";
-            if (!_cache.TryGetValue(cacheKey, out IEnumerable<Hotel> hotels))
+            if (!_cache.TryGetValue(cacheKey, out IEnumerable<HotelDto> hotels))
             {
-                hotels = await _hotelRepo.GetAllAsync();
+                hotels = await _hotelService.GetAllAsync();
                 _cache.Set(cacheKey, hotels, TimeSpan.FromMinutes(15));
             }
             return View(hotels);
@@ -36,18 +36,18 @@ namespace Presentation.MVC.Controllers
         [Authorize(Policy = "Admin")]
         public IActionResult CreateModal()
         {
-            return PartialView("_CreateModal", new Hotel());
+            return PartialView("_CreateModal", new HotelDto());
         }
 
         [HttpPost]
         [Authorize(Policy = "Admin")]
-        public async Task<IActionResult> Create(Hotel hotel)
+        public async Task<IActionResult> Create(HotelDto hotelDto)
         {
             if (ModelState.IsValid)
             {
-                await _hotelRepo.AddAsync(hotel);
+                await _hotelService.CreateAsync(hotelDto);
                 _cache.Remove("HotelsList");
-                _logger.LogInformation("Hotel created: {HotelId}", hotel.Id);
+                _logger.LogInformation("Hotel created: {HotelId}", hotelDto.Id);
                 return Json(new { success = true });
             }
             return Json(new { success = false, errors = ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage) });
@@ -56,21 +56,21 @@ namespace Presentation.MVC.Controllers
         [Authorize(Policy = "Admin")]
         public async Task<IActionResult> EditModal(int id)
         {
-            var hotel = await _hotelRepo.GetByIdAsync(id);
-            if (hotel == null) return NotFound();
-            return PartialView("_EditModal", hotel);
+            var hotelDto = await _hotelService.GetByIdAsync(id);
+            if (hotelDto == null) return NotFound();
+            return PartialView("_EditModal", hotelDto);
         }
 
         [HttpPost]
         [Authorize(Policy = "Admin")]
-        public async Task<IActionResult> Edit(int id, Hotel hotel)
+        public async Task<IActionResult> Edit(int id, HotelDto hotelDto)
         {
-            if (id != hotel.Id) return NotFound();
+            if (id != hotelDto.Id) return NotFound();
             if (ModelState.IsValid)
             {
-                await _hotelRepo.UpdateAsync(hotel);
+                await _hotelService.UpdateAsync(id, hotelDto);
                 _cache.Remove("HotelsList");
-                _logger.LogInformation("Hotel updated: {HotelId}", hotel.Id);
+                _logger.LogInformation("Hotel updated: {HotelId}", hotelDto.Id);
                 return Json(new { success = true });
             }
             return Json(new { success = false, errors = ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage) });
@@ -79,18 +79,16 @@ namespace Presentation.MVC.Controllers
         [Authorize(Policy = "Admin")]
         public async Task<IActionResult> Delete(int id)
         {
-            var hotel = await _hotelRepo.GetByIdAsync(id);
-            if (hotel == null) return NotFound();
-            return PartialView("_DeleteModal", hotel);
+            var hotelDto = await _hotelService.GetByIdAsync(id);
+            if (hotelDto == null) return NotFound();
+            return PartialView("_DeleteModal", hotelDto);
         }
 
         [HttpPost]
         [Authorize(Policy = "Admin")]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var hotel = await _hotelRepo.GetByIdAsync(id);
-            if (hotel == null) return NotFound();
-            await _hotelRepo.DeleteAsync(hotel);
+            await _hotelService.DeleteAsync(id);
             _cache.Remove("HotelsList");
             _logger.LogInformation("Hotel deleted: {HotelId}", id);
             return Json(new { success = true });

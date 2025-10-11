@@ -10,6 +10,6 @@ public class GetAllHotelsQueryHandler : IRequestHandler<GetAllHotelsQuery, IEnum
 
     public async Task<IEnumerable<HotelDto>> Handle(GetAllHotelsQuery request, CancellationToken cancellationToken)
     {
-        return await _hotelService.GetAllHotelsAsync();
+        return await _hotelService.GetAllAsync();
     }
 }

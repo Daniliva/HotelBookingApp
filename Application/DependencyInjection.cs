@@ -1,4 +1,5 @@
 ﻿using Application.Mapping;
+using Application.Services;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 namespace Application;
@@ -8,6 +9,9 @@ public static class DependencyInjection
     {
         services.AddAutoMapper(cfg => cfg.AddProfile<MappingProfile>());
         services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(DependencyInjection).Assembly));
+        services.AddScoped<IHotelService, HotelService>();
+        services.AddScoped<IRoomService, RoomService>();
+        services.AddScoped<IBookingService, BookingService>();
         return services;
     }
 }

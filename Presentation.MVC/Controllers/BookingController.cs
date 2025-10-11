@@ -1,5 +1,5 @@
-using Domain.Entities;
-using Domain.Interfaces;
+using Application.DTOs;
+using Application.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Caching.Memory;
@@ -10,13 +10,15 @@ namespace Presentation.MVC.Controllers
     [Authorize]
     public class BookingController : Controller
     {
-        private readonly IBookingRepository _bookingRepo;
+        private readonly IBookingService _bookingService;
+        private readonly IRoomService _roomService;
         private readonly IMemoryCache _cache;
         private readonly ILogger<BookingController> _logger;
 
-        public BookingController(IBookingRepository bookingRepo, IMemoryCache cache, ILogger<BookingController> logger)
+        public BookingController(IBookingService bookingService, IRoomService roomService, IMemoryCache cache, ILogger<BookingController> logger)
         {
-            _bookingRepo = bookingRepo;
+            _bookingService = bookingService;
+            _roomService = roomService;
             _cache = cache;
             _logger = logger;
         }
@@ -25,19 +27,19 @@ namespace Presentation.MVC.Controllers
         {
             _logger.LogInformation("Booking index accessed at {Time}", DateTime.Now);
             var cacheKey = "BookingsList";
-            IEnumerable<Booking> bookings;
+            IEnumerable<BookingDto> bookings;
             if (User.IsInRole("Admin"))
             {
                 if (!_cache.TryGetValue(cacheKey, out bookings))
                 {
-                    bookings = await _bookingRepo.GetAllAsync();
+                    bookings = await _bookingService.GetAllAsync();
                     _cache.Set(cacheKey, bookings, TimeSpan.FromMinutes(15));
                 }
             }
             else if (User.IsInRole("Client"))
             {
                 var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
-                bookings = (await _bookingRepo.GetAllAsync()).Where(b => b.UserId == userId);
+                bookings = await _bookingService.GetByUserIdAsync(userId);
             }
             else
             {
@@ -47,20 +49,30 @@ namespace Presentation.MVC.Controllers
         }
 
         [Authorize(Policy = "Admin")]
-        public IActionResult CreateModal()
+        public async Task<IActionResult> CreateModal(int? roomId = null)
         {
-            return PartialView("_CreateModal", new Booking());
+            var model = new BookingDto();
+            if (roomId.HasValue)
+            {
+                var roomDto = await _roomService.GetByIdAsync(roomId.Value);
+                if (roomDto != null)
+                {
+                    model.RoomId = roomId.Value;
+                    ViewBag.DefaultRoom = roomDto.Id; // For display
+                }
+            }
+            return PartialView("_CreateModal", model);
         }
 
         [HttpPost]
         [Authorize(Policy = "Admin")]
-        public async Task<IActionResult> Create(Booking booking)
+        public async Task<IActionResult> Create(BookingDto bookingDto)
         {
             if (ModelState.IsValid)
             {
-                await _bookingRepo.AddAsync(booking);
+                await _bookingService.CreateAsync(bookingDto);
                 _cache.Remove("BookingsList");
-                _logger.LogInformation("Booking created: {BookingId}", booking.Id);
+                _logger.LogInformation("Booking created: {BookingId}", bookingDto.Id);
                 return Json(new { success = true });
             }
             return Json(new { success = false, errors = ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage) });
@@ -69,21 +81,20 @@ namespace Presentation.MVC.Controllers
         [Authorize(Policy = "Admin")]
         public async Task<IActionResult> EditModal(int id)
         {
-            var booking = await _bookingRepo.GetByIdAsync(id);
-            if (booking == null) return NotFound();
-            return PartialView("_EditModal", booking);
+            var bookingDto = await _bookingService.GetByIdAsync(id);
+            if (bookingDto == null) return NotFound();
+            return PartialView("_EditModal", bookingDto);
         }
 
         [HttpPost]
         [Authorize(Policy = "Admin")]
-        public async Task<IActionResult> Edit(int id, Booking booking)
+        public async Task<IActionResult> Edit(int id, BookingDto bookingDto)
         {
-            if (id != booking.Id) return NotFound();
             if (ModelState.IsValid)
             {
-                await _bookingRepo.UpdateAsync(booking);
+                await _bookingService.UpdateAsync(id, bookingDto);
                 _cache.Remove("BookingsList");
-                _logger.LogInformation("Booking updated: {BookingId}", booking.Id);
+                _logger.LogInformation("Booking updated: {BookingId}", id);
                 return Json(new { success = true });
             }
             return Json(new { success = false, errors = ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage) });
@@ -92,18 +103,16 @@ namespace Presentation.MVC.Controllers
         [Authorize(Policy = "Admin")]
         public async Task<IActionResult> Delete(int id)
         {
-            var booking = await _bookingRepo.GetByIdAsync(id);
-            if (booking == null) return NotFound();
-            return PartialView("_DeleteModal", booking);
+            var bookingDto = await _bookingService.GetByIdAsync(id);
+            if (bookingDto == null) return NotFound();
+            return PartialView("_DeleteModal", bookingDto);
         }
 
         [HttpPost]
         [Authorize(Policy = "Admin")]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var booking = await _bookingRepo.GetByIdAsync(id);
-            if (booking == null) return NotFound();
-            await _bookingRepo.DeleteAsync(booking);
+            await _bookingService.DeleteAsync(id);
             _cache.Remove("BookingsList");
             _logger.LogInformation("Booking deleted: {BookingId}", id);
             return Json(new { success = true });

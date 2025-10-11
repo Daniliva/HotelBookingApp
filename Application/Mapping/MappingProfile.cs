@@ -13,11 +13,9 @@ namespace Application.Mapping;
     {
         public MappingProfile()
         {
-            CreateMap<HotelDto, Hotel>();
-            CreateMap<RoomDto, Room>();
-        CreateMap<Hotel, HotelDto>();
-            CreateMap<Room, RoomDto>();
-            CreateMap<Booking, BookingDto>();
+            CreateMap<Hotel, HotelDto>().ReverseMap();
+            CreateMap<Room, RoomDto>().ReverseMap();
+            CreateMap<Booking, BookingDto>().ReverseMap();
             CreateMap<RegisterDto, AppUser>()
                 .ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.Email))
                 .ForMember(dest => dest.Email, opt => opt.MapFrom(src => src.Email))

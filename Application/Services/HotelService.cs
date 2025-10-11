@@ -5,28 +5,19 @@ using Domain.Interfaces;
 
 namespace Application.Services;
 
-public class HotelService : IHotelService
+public class HotelService : GenericService<Hotel, HotelDto>, IHotelService
 {
-    private readonly IHotelRepository _hotelRepo;
     private readonly IBookingRepository _bookingRepo;
-    private readonly IMapper _mapper;
-    public HotelService(IHotelRepository hotelRepo, IBookingRepository bookingRepo, IMapper mapper)
-    {
-        _hotelRepo = hotelRepo;
-        _bookingRepo = bookingRepo;
-        _mapper = mapper;
-    }
 
-    public async Task<IEnumerable<HotelDto>> GetAllHotelsAsync()
+    public HotelService(IHotelRepository hotelRepo, IBookingRepository bookingRepo, IMapper mapper) : base(hotelRepo, mapper)
     {
-        var hotels = await _hotelRepo.GetAllAsync();
-        return _mapper.Map<IEnumerable<HotelDto>>(hotels);
+        _bookingRepo = bookingRepo;
     }
 
     public async Task<IEnumerable<RoomDto>> SearchRoomsAsync(string city, DateTime checkIn, DateTime checkOut)
     {
-        var hotels = await _hotelRepo.SearchByCityAsync(city);
-        var rooms = hotels.SelectMany(h => h.Rooms).ToList(); 
+        var hotels = await ((IHotelRepository)_repository).SearchByCityAsync(city);  // Assuming IHotelRepository has SearchByCityAsync
+        var rooms = hotels.SelectMany(h => h.Rooms).ToList();
         var availableRooms = await Task.WhenAll(rooms.Select(async r => new { Room = r, IsAvailable = await _bookingRepo.IsRoomAvailableAsync(r.Id, checkIn, checkOut) }));
         return _mapper.Map<IEnumerable<RoomDto>>(availableRooms.Where(r => r.IsAvailable).Select(r => r.Room));
     }
@@ -38,5 +29,11 @@ public class HotelService : IHotelService
         var booking = new Booking { UserId = userId, RoomId = roomId, CheckInDate = checkIn, CheckOutDate = checkOut };
         await _bookingRepo.AddAsync(booking);
         return _mapper.Map<BookingDto>(booking);
+    }
+
+    public async Task<IEnumerable<HotelDto>> SearchByCityAsync(string city)
+    {
+        var hotels = await((IHotelRepository)_repository).SearchByCityAsync(city);
+        return _mapper.Map<IEnumerable<HotelDto>>(hotels);
     }
 }

@@ -36,5 +36,5 @@ public class BookingsController : ControllerBase
         return Ok(bookings);
     }
 
-    // Для админа: [HttpGet("all")], [Authorize(Roles = "Admin")]
+
 }
