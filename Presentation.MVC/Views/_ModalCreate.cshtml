@@ -1,0 +1,30 @@
+﻿@using Domain.Entities
+@using Microsoft.AspNetCore.Mvc.TagHelpers
+@model dynamic
+<div class="modal fade" id="createModal" tabindex="-1" aria-labelledby="createModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="createModalLabel">Create @ViewData["EntityName"]</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form asp-action="Create" method="post" id="createForm">
+                    @if (Model is Hotel)
+                    {
+                     
+                    }
+                    else if (Model is Room)
+                    {
+                     
+                    }
+                    else if (Model is Booking)
+                    {
+                        
+                    }
+                    <button type="submit" class="btn btn-primary">Create</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

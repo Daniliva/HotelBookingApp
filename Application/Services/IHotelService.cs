@@ -8,7 +8,7 @@ public interface IHotelService
     Task<IEnumerable<RoomDto>> SearchRoomsAsync(string city, DateTime checkIn, DateTime checkOut);
     Task<BookingDto> BookRoomAsync(int roomId, string userId, DateTime checkIn, DateTime checkOut);
 }
-/*
+
 public interface IRoomService
 {
     Task<IEnumerable<RoomDto>> GetAllRoomsAsync();
@@ -17,4 +17,4 @@ public interface IRoomService
     Task UpdateRoomAsync(RoomDto dto);
     Task DeleteRoomAsync(int id);
     Task<IEnumerable<RoomDto>> GetRoomsByHotelIdAsync(int hotelId);
-}*/
+}

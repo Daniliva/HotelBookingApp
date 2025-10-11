@@ -1,25 +1,15 @@
 version: '3.8'
 services:
   db:
-    image: mysql:8.0
-    environment:
-      MYSQL_DATABASE: 'HotelBookingDb'
-      MYSQL_ROOT_PASSWORD: 'root'
+    image: mysql:latest
     ports:
       - '3306:3306'
     volumes:
       - db-data:/var/lib/mysql
-
-  app:
-    build: .
-    ports:
-      - "5000:80"
-      - "5001:443"
     environment:
-      - ASPNETCORE_ENVIRONMENT=Development
-      - ConnectionStrings__DefaultConnection=Server=db;Database=HotelBookingDb;User=root;Password=root;
-    depends_on:
-      - db
+      MYSQL_DATABASE: HotelBookingDb
+      MYSQL_ROOT_PASSWORD: root
+
 
 volumes:
   db-data:

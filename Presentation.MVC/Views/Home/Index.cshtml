@@ -1,0 +1,72 @@
+﻿@model Presentation.MVC.Controllers.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+<div class="text-center">
+    <h1 class="display-4">Welcome to Hotel Booking Dashboard</h1>
+    <p>Visit count: @Model.VisitCount</p>
+    <div class="row">
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Hotels</h5>
+                    <p class="card-text">@Model.HotelCount</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Rooms</h5>
+                    <p class="card-text">@Model.RoomCount</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Bookings</h5>
+                    <p class="card-text">@Model.BookingCount</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="mt-4">
+        <canvas id="bookingTrendChart"></canvas>
+    </div>
+    @if (User.Identity?.IsAuthenticated ?? false)
+    {
+        <p>Welcome, @User.Identity.Name! <a asp-controller="Auth" asp-action="Logout">Logout</a></p>
+    }
+    else
+    {
+        <p><a asp-controller="Auth" asp-action="Login">Login</a> | <a asp-controller="Auth" asp-action="Register">Register</a></p>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        var ctx = document.getElementById('bookingTrendChart').getContext('2d');
+        var bookingTrendChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['-6d', '-5d', '-4d', '-3d', '-2d', '-1d', 'Today'],
+                datasets: [{
+                    label: 'Bookings',
+                    data: @Html.Raw(Json.Serialize(Model.BookingTrend)),
+                    borderColor: 'rgba(75, 192, 192, 1)',
+                    borderWidth: 2,
+                    fill: false
+                }]
+            },
+            options: {
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    </script>
+}

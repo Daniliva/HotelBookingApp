@@ -1,0 +1,122 @@
+﻿@using Domain.Entities
+@model IEnumerable<Room>
+@{
+    ViewData["Title"] = "Rooms";
+}
+<h2>Rooms <i class="bi bi-door-open"></i></h2>
+@if (User.IsInRole("Admin"))
+{
+    <button type="button" class="btn btn-primary" id="showCreateRoomModal"><i class="bi bi-plus-circle"></i> Create New</button>
+}
+<div class="row">
+    @foreach (var item in Model)
+    {
+        <div class="col-md-4">
+            <div class="card mb-4 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Room @item.Id</h5>
+                    <p class="card-text">Price: @item.PricePerNight, Capacity: @item.Capacity, Hotel: @item.HotelId</p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <button class="btn btn-warning edit-room" data-id="@item.Id"><i class="bi bi-pencil-square"></i> Edit</button>
+                            <button class="btn btn-danger delete-room" data-id="@item.Id"><i class="bi bi-trash"></i> Delete</button>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+<div id="modalContainer"></div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        $(document).ready(function () {
+            // Load Create Modal
+            $('#showCreateRoomModal').on('click', function () {
+                $.get('/Room/CreateModal', function (data) {
+                    $('#modalContainer').html(data);
+                    $('#createRoomModal').modal('show');
+                });
+            });
+
+            // Load Edit Modal
+            $('.edit-room').on('click', function () {
+                var id = $(this).data('id');
+                $.get('/Room/EditModal?id=' + id, function (data) {
+                    $('#modalContainer').html(data);
+                    $('#editRoomModal').modal('show');
+                });
+            });
+
+            // Handle Create Form Submission
+            $(document).on('submit', '#createRoomForm', function (e) {
+                e.preventDefault();
+                $.ajax({
+                    url: '/Room/Create',
+                    type: 'POST',
+                    data: $(this).serialize(),
+                    success: function (response) {
+                        if (response.success) {
+                            $('#createRoomModal').modal('hide');
+                            location.reload();
+                        } else {
+                            alert(response.errors.join('\n'));
+                        }
+                    }
+                });
+            });
+
+            // Handle Edit Form Submission
+            $(document).on('submit', '#editRoomForm', function (e) {
+                e.preventDefault();
+                var id = $('input[name="Id"]', this).val();
+                $.ajax({
+                    url: '/Room/Edit/' + id,
+                    type: 'POST',
+                    data: $(this).serialize(),
+                    success: function (response) {
+                        if (response.success) {
+                            $('#editRoomModal').modal('hide');
+                            location.reload();
+                        } else {
+                            alert(response.errors.join('\n'));
+                        }
+                    }
+                });
+            });
+
+            // Load and Handle Delete Modal
+            $('.delete-room').on('click', function () {
+                var id = $(this).data('id');
+                $.get('/Room/Delete?id=' + id, function (data) {
+                    $('#modalContainer').html(data);
+                    $('#deleteRoomModal').modal('show');
+                });
+            });
+
+            // Handle Delete Form Submission
+            $(document).on('submit', '#deleteRoomForm', function (e) {
+                e.preventDefault();
+                var id = $('input[name="Id"]', this).val();
+                $.ajax({
+                    url: '/Room/DeleteConfirmed/' + id,
+                    type: 'POST',
+                    success: function (response) {
+                        if (response.success) {
+                            $('#deleteRoomModal').modal('hide');
+                            location.reload();
+                        }
+                    }
+                });
+            });
+
+            // Clean up modals on hide
+            $('.modal').on('hidden.bs.modal', function () {
+                $(this).remove();
+            });
+        });
+    </script>
+}

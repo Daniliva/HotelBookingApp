@@ -1,0 +1,122 @@
+﻿@using Domain.Entities
+@model IEnumerable<Booking>
+@{
+    ViewData["Title"] = "Bookings";
+}
+<h2>Bookings <i class="bi bi-calendar-event"></i></h2>
+@if (User.IsInRole("Admin"))
+{
+    <button type="button" class="btn btn-primary" id="showCreateBookingModal"><i class="bi bi-plus-circle"></i> Create New</button>
+}
+<div class="row">
+    @foreach (var item in Model)
+    {
+        <div class="col-md-4">
+            <div class="card mb-4 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Booking @item.Id</h5>
+                    <p class="card-text">Room: @item.RoomId, Check-in: @item.CheckInDate, Check-out: @item.CheckOutDate</p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        @if (User.IsInRole("Admin") || (User.IsInRole("Client") && item.UserId == User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value))
+                        {
+                            <button class="btn btn-warning edit-booking" data-id="@item.Id"><i class="bi bi-pencil-square"></i> Edit</button>
+                            <button class="btn btn-danger delete-booking" data-id="@item.Id"><i class="bi bi-trash"></i> Delete</button>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+<div id="modalContainer"></div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        $(document).ready(function () {
+            // Load Create Modal
+            $('#showCreateBookingModal').on('click', function () {
+                $.get('/Booking/CreateModal', function (data) {
+                    $('#modalContainer').html(data);
+                    $('#createBookingModal').modal('show');
+                });
+            });
+
+            // Load Edit Modal
+            $('.edit-booking').on('click', function () {
+                var id = $(this).data('id');
+                $.get('/Booking/EditModal?id=' + id, function (data) {
+                    $('#modalContainer').html(data);
+                    $('#editBookingModal').modal('show');
+                });
+            });
+
+            // Handle Create Form Submission
+            $(document).on('submit', '#createBookingForm', function (e) {
+                e.preventDefault();
+                $.ajax({
+                    url: '/Booking/Create',
+                    type: 'POST',
+                    data: $(this).serialize(),
+                    success: function (response) {
+                        if (response.success) {
+                            $('#createBookingModal').modal('hide');
+                            location.reload();
+                        } else {
+                            alert(response.errors.join('\n'));
+                        }
+                    }
+                });
+            });
+
+            // Handle Edit Form Submission
+            $(document).on('submit', '#editBookingForm', function (e) {
+                e.preventDefault();
+                var id = $('input[name="Id"]', this).val();
+                $.ajax({
+                    url: '/Booking/Edit/' + id,
+                    type: 'POST',
+                    data: $(this).serialize(),
+                    success: function (response) {
+                        if (response.success) {
+                            $('#editBookingModal').modal('hide');
+                            location.reload();
+                        } else {
+                            alert(response.errors.join('\n'));
+                        }
+                    }
+                });
+            });
+
+            // Load and Handle Delete Modal
+            $('.delete-booking').on('click', function () {
+                var id = $(this).data('id');
+                $.get('/Booking/Delete?id=' + id, function (data) {
+                    $('#modalContainer').html(data);
+                    $('#deleteBookingModal').modal('show');
+                });
+            });
+
+            // Handle Delete Form Submission
+            $(document).on('submit', '#deleteBookingForm', function (e) {
+                e.preventDefault();
+                var id = $('input[name="Id"]', this).val();
+                $.ajax({
+                    url: '/Booking/DeleteConfirmed/' + id,
+                    type: 'POST',
+                    success: function (response) {
+                        if (response.success) {
+                            $('#deleteBookingModal').modal('hide');
+                            location.reload();
+                        }
+                    }
+                });
+            });
+
+            // Clean up modals on hide
+            $('.modal').on('hidden.bs.modal', function () {
+                $(this).remove();
+            });
+        });
+    </script>
+}

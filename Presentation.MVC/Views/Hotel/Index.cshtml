@@ -1,0 +1,125 @@
+﻿@using Domain.Entities
+@model IEnumerable<Hotel>
+@{
+    ViewData["Title"] = "Hotels";
+}
+<h2>Hotels <i class="bi bi-building"></i></h2>
+@if (User.IsInRole("Admin"))
+{
+    <button type="button" class="btn btn-primary" id="showCreateHotelModal"><i class="bi bi-plus-circle"></i> Create New</button>
+}
+<div class="row">
+    @foreach (var item in Model)
+    {
+        <div class="col-md-4">
+            <div class="card mb-4 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">@item.Name</h5>
+                    <p class="card-text">@item.Address</p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <a asp-controller="Room" asp-action="Index" asp-route-hotelId="@item.Id" class="btn btn-primary"><i class="bi bi-door-open"></i> View Rooms</a>
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <button class="btn btn-warning edit-hotel" data-id="@item.Id"><i class="bi bi-pencil-square"></i> Edit</button>
+                            <button class="btn btn-danger delete-hotel" data-id="@item.Id"><i class="bi bi-trash"></i> Delete</button>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- Include Modal Containers (empty initially, populated by JS) -->
+<div id="modalContainer"></div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        $(document).ready(function () {
+            // Load Create Modal
+            $('#showCreateHotelModal').on('click', function () {
+                $.get('/Hotel/CreateModal', function (data) {
+                    $('#modalContainer').html(data);
+                    $('#createHotelModal').modal('show');
+                });
+            });
+
+            // Load Edit Modal
+            $('.edit-hotel').on('click', function () {
+                var id = $(this).data('id');
+                $.get('/Hotel/EditModal?id=' + id, function (data) {
+                    $('#modalContainer').html(data);
+                    $('#editHotelModal').modal('show');
+                });
+            });
+
+            // Handle Create Form Submission
+            $(document).on('submit', '#createHotelForm', function (e) {
+                e.preventDefault();
+                $.ajax({
+                    url: '/Hotel/Create',
+                    type: 'POST',
+                    data: $(this).serialize(),
+                    success: function (response) {
+                        if (response.success) {
+                            $('#createHotelModal').modal('hide');
+                            location.reload();
+                        } else {
+                            alert(response.errors.join('\n'));
+                        }
+                    }
+                });
+            });
+
+            // Handle Edit Form Submission
+            $(document).on('submit', '#editHotelForm', function (e) {
+                e.preventDefault();
+                var id = $('input[name="Id"]', this).val();
+                $.ajax({
+                    url: '/Hotel/Edit/' + id,
+                    type: 'POST',
+                    data: $(this).serialize(),
+                    success: function (response) {
+                        if (response.success) {
+                            $('#editHotelModal').modal('hide');
+                            location.reload();
+                        } else {
+                            alert(response.errors.join('\n'));
+                        }
+                    }
+                });
+            });
+
+            // Load and Handle Delete Modal
+            $('.delete-hotel').on('click', function () {
+                var id = $(this).data('id');
+                $.get('/Hotel/Delete?id=' + id, function (data) {
+                    $('#modalContainer').html(data);
+                    $('#deleteHotelModal').modal('show');
+                });
+            });
+
+            // Handle Delete Form Submission
+            $(document).on('submit', '#deleteHotelForm', function (e) {
+                e.preventDefault();
+                var id = $('input[name="Id"]', this).val();
+                $.ajax({
+                    url: '/Hotel/DeleteConfirmed/' + id,
+                    type: 'POST',
+                    success: function (response) {
+                        if (response.success) {
+                            $('#deleteHotelModal').modal('hide');
+                            location.reload();
+                        }
+                    }
+                });
+            });
+
+            // Clean up modals on hide
+            $('.modal').on('hidden.bs.modal', function () {
+                $(this).remove();
+            });
+        });
+    </script>
+}

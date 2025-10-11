@@ -1,0 +1,27 @@
+﻿<div class="modal fade" id="createBookingModal" tabindex="-1" aria-labelledby="createBookingModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="createBookingModalLabel">Create Booking</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="createBookingForm">
+                    <div class="mb-3">
+                        <label class="form-label">Room Id</label>
+                        <input type="number" name="RoomId" class="form-control" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Check In Date</label>
+                        <input type="date" name="CheckInDate" class="form-control" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Check Out Date</label>
+                        <input type="date" name="CheckOutDate" class="form-control" />
+                    </div>
+                    <button type="submit" class="btn btn-primary">Create</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
