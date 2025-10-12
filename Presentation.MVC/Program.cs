@@ -42,7 +42,7 @@ namespace Presentation.MVC
                 options.AddPolicy("Client", policy => policy.RequireRole("Client"));
             });
 
-            builder.Services.AddMemoryCache(); // Explicit caching for MVC
+            builder.Services.AddMemoryCache(); 
 
             var app = builder.Build();
 

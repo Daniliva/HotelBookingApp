@@ -11,15 +11,7 @@ public class HotelRepository : Repository<Hotel>, IHotelRepository
 
     public async Task<IEnumerable<Hotel>> SearchByCityAsync(string city)
     {
-        return await base.context.Hotels.Where(h => h.Address.Contains(city)).ToListAsync();
+        return await base.context.Hotels.Include(x=>x.Rooms).Where(h => h.Address.Contains(city)).ToListAsync();
     }
-}/*
-public class RoomRepository : Repository<Room>, IRoomRepository
-{
-    public RoomRepository(AppDbContext context) : base(context) { }
-
-    public async Task<IEnumerable<Room>> GetRoomsByHotelIdAsync(int hotelId)
-    {
-        return await context.Rooms.Where(r => r.HotelId == hotelId).ToListAsync();
-    }
-}*/
+    public override async Task<Hotel?> GetByIdAsync(int id) => await context.Set<Hotel>().Include(x=>x.Rooms).AsNoTracking().FirstOrDefaultAsync(x=>x.Id==id);
+}

@@ -1,0 +1,27 @@
+﻿@using Application.DTOs
+@model Application.DTOs.HotelDto
+<div class="modal fade" id="detailsHotelModal" tabindex="-1" aria-labelledby="detailsHotelModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="detailsHotelModalLabel">Details for @Model.Name</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p><strong>Name:</strong> @Model.Name</p>
+                <p><strong>Address:</strong> @Model.Address</p>
+                <p><strong>Description:</strong> @Model.Description</p>
+                <h6>Rooms:</h6>
+                <ul>
+                    @foreach (var room in ViewBag.Rooms as IEnumerable<RoomDto>)
+                    {
+                        <li>Room @room.Id - Price: @room.PricePerNight, Capacity: @room.Capacity</li>
+                    }
+                </ul>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>

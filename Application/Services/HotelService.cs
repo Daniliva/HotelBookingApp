@@ -1,4 +1,5 @@
 ﻿using Application.DTOs;
+using Application.Services.Interfaces;
 using AutoMapper;
 using Domain.Entities;
 using Domain.Interfaces;
@@ -16,7 +17,7 @@ public class HotelService : GenericService<Hotel, HotelDto>, IHotelService
 
     public async Task<IEnumerable<RoomDto>> SearchRoomsAsync(string city, DateTime checkIn, DateTime checkOut)
     {
-        var hotels = await ((IHotelRepository)_repository).SearchByCityAsync(city);  // Assuming IHotelRepository has SearchByCityAsync
+        var hotels = await ((IHotelRepository)_repository).SearchByCityAsync(city);
         var rooms = hotels.SelectMany(h => h.Rooms).ToList();
         var availableRooms = await Task.WhenAll(rooms.Select(async r => new { Room = r, IsAvailable = await _bookingRepo.IsRoomAvailableAsync(r.Id, checkIn, checkOut) }));
         return _mapper.Map<IEnumerable<RoomDto>>(availableRooms.Where(r => r.IsAvailable).Select(r => r.Room));

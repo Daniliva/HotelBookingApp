@@ -15,8 +15,13 @@ public class BookingRepository : Repository<Booking>, IBookingRepository
                                                      (checkIn < b.CheckOutDate && checkOut > b.CheckInDate));
     }
 
-    public Task<IEnumerable<Booking>> GetByUserIdAsync(string userId)
+    public async Task<IEnumerable<Booking>> GetByUserIdAsync(string userId)
     {
-        throw new NotImplementedException();
+        return await context.Bookings.Where(x => x.UserId == userId).ToListAsync();
+    }
+
+    public async Task<List<Booking>> GetByRoomIdAsync(int roomId)
+    {
+        return await context.Bookings.Where(x => x.RoomId == roomId).ToListAsync();
     }
 }

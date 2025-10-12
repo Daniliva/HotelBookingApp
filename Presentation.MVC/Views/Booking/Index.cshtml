@@ -1,4 +1,4 @@
-﻿@using Domain.Entities
+﻿@using Microsoft.AspNetCore.Mvc.TagHelpers
 @model IEnumerable<Application.DTOs.BookingDto>?
 @{
     ViewData["Title"] = "Bookings";
@@ -14,13 +14,21 @@
         <div class="col-md-4">
             <div class="card mb-4 shadow-sm">
                 <div class="card-body">
-                    <h5 class="card-title">Booking @item.Id</h5>
-                    <p class="card-text">Room: @item.RoomId, Check-in: @item.CheckInDate, Check-out: @item.CheckOutDate</p>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <h5 class="card-title">Booking @item.Id</h5>
+                    }
+                    else
+                    {
+                        <h5 class="card-title">Booking</h5>
+                    }
+                    <p class="card-text">Room: @item.RoomId, Check-in: @item.CheckInDate.ToString("yyyy-MM-dd"), Check-out: @item.CheckOutDate.ToString("yyyy-MM-dd")</p>
                     <div class="d-flex justify-content-between align-items-center">
+                        <button class="btn btn-info details-booking" data-id="@item.Id" data-bs-toggle="modal" data-bs-target="#detailsBookingModal"><i class="bi bi-info-circle"></i> Details</button>
                         @if (User.IsInRole("Admin") || (User.IsInRole("Client") && item.UserId == User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value))
                         {
-                            <button class="btn btn-warning edit-booking" data-id="@item.Id"><i class="bi bi-pencil-square"></i> Edit</button>
-                            <button class="btn btn-danger delete-booking" data-id="@item.Id"><i class="bi bi-trash"></i> Delete</button>
+                            <button class="btn btn-warning edit-booking" data-id="@item.Id" data-bs-toggle="modal" data-bs-target="#editBookingModal"><i class="bi bi-pencil-square"></i> Edit</button>
+                            <button class="btn btn-danger delete-booking" data-id="@item.Id" data-bs-toggle="modal" data-bs-target="#deleteBookingModal"><i class="bi bi-trash"></i> Delete</button>
                         }
                     </div>
                 </div>
@@ -34,21 +42,30 @@
     <partial name="_ValidationScriptsPartial" />
     <script>
         $(document).ready(function () {
+            // Function to load modal
+            function loadModal(url, modalId) {
+                $('#modalContainer').empty();
+                $.get(url, function (data) {
+                    $('#modalContainer').html(data);
+                    $(modalId).modal('show');
+                });
+            }
+
             // Load Create Modal
             $('#showCreateBookingModal').on('click', function () {
-                $.get('/Booking/CreateModal', function (data) {
-                    $('#modalContainer').html(data);
-                    $('#createBookingModal').modal('show');
-                });
+                loadModal('/Booking/CreateModal', '#createBookingModal');
+            });
+
+            // Load Details Modal
+            $(document).on('click', '.details-booking', function () {
+                var id = $(this).data('id');
+                loadModal('/Booking/DetailsModal?id=' + id, '#detailsBookingModal');
             });
 
             // Load Edit Modal
-            $('.edit-booking').on('click', function () {
+            $(document).on('click', '.edit-booking', function () {
                 var id = $(this).data('id');
-                $.get('/Booking/EditModal?id=' + id, function (data) {
-                    $('#modalContainer').html(data);
-                    $('#editBookingModal').modal('show');
-                });
+                loadModal('/Booking/EditModal?id=' + id, '#editBookingModal');
             });
 
             // Handle Create Form Submission
@@ -65,6 +82,9 @@
                         } else {
                             alert(response.errors.join('\n'));
                         }
+                    },
+                    error: function () {
+                        alert('Error creating booking.');
                     }
                 });
             });
@@ -84,17 +104,17 @@
                         } else {
                             alert(response.errors.join('\n'));
                         }
+                    },
+                    error: function () {
+                        alert('Error editing booking.');
                     }
                 });
             });
 
-            // Load and Handle Delete Modal
-            $('.delete-booking').on('click', function () {
+            // Load Delete Modal
+            $(document).on('click', '.delete-booking', function () {
                 var id = $(this).data('id');
-                $.get('/Booking/Delete?id=' + id, function (data) {
-                    $('#modalContainer').html(data);
-                    $('#deleteBookingModal').modal('show');
-                });
+                loadModal('/Booking/DeleteModal?id=' + id, '#deleteBookingModal');
             });
 
             // Handle Delete Form Submission
@@ -108,14 +128,20 @@
                         if (response.success) {
                             $('#deleteBookingModal').modal('hide');
                             location.reload();
+                        } else {
+                            alert('Error deleting booking.');
                         }
+                    },
+                    error: function () {
+                        alert('Error deleting booking.');
                     }
                 });
             });
 
             // Clean up modals on hide
-            $('.modal').on('hidden.bs.modal', function () {
+            $(document).on('hidden.bs.modal', '.modal', function () {
                 $(this).remove();
+                $('#modalContainer').empty();
             });
         });
     </script>

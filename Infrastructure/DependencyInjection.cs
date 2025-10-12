@@ -25,9 +25,9 @@ namespace Infrastructure
             services.AddScoped<IRoomRepository, RoomRepository>();
             services.AddScoped<IHotelRepository, HotelRepository>();
             services.AddScoped<IBookingRepository, BookingRepository>();
-            services.AddScoped<IHotelService, HotelService>();
+       
             services.AddScoped<StatsService>();
-            services.AddScoped<IAuthService, AuthService>();
+
 
      
             services.AddMemoryCache();

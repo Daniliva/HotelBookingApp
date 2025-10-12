@@ -6,20 +6,37 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
+                @if (ViewBag.DefaultRoom != null)
+                {
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <p>Booking for Room @ViewBag.DefaultRoom.Id at @ViewBag.HotelName ($@ViewBag.DefaultRoom.PricePerNight/night, Capacity: @ViewBag.DefaultRoom.Capacity)</p>
+                    }
+                    else
+                    {
+                        <p>Booking for Room at @ViewBag.HotelName ($@ViewBag.DefaultRoom.PricePerNight/night, Capacity: @ViewBag.DefaultRoom.Capacity)</p>
+                    }
+                }
                 <form id="createBookingForm">
                     <div class="mb-3">
-                        <label class="form-label">Room Id</label>
-                        <input type="number" name="RoomId" class="form-control" />
+                        <label class="form-label">Room</label>
+                        <select name="RoomId" class="form-control" required>
+                            @foreach (var room in ViewBag.RoomOptions)
+                            {
+                                <option value="@room.Id" selected="@(ViewBag.DefaultRoom != null && ViewBag.DefaultRoom.Id == room.Id)">@room.Name</option>
+                            }
+                        </select>
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Check In Date</label>
-                        <input type="date" name="CheckInDate" class="form-control" />
+                        <input type="date" name="CheckInDate" class="form-control" value="@(Model.CheckInDate != DateTime.MinValue ? Model.CheckInDate.ToString("yyyy-MM-dd") : "")" required />
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Check Out Date</label>
-                        <input type="date" name="CheckOutDate" class="form-control" />
+                        <input type="date" name="CheckOutDate" class="form-control" value="@(Model.CheckOutDate != DateTime.MinValue ? Model.CheckOutDate.ToString("yyyy-MM-dd") : "")" required />
                     </div>
                     <button type="submit" class="btn btn-primary">Create</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
                 </form>
             </div>
         </div>

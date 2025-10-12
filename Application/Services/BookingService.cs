@@ -1,4 +1,5 @@
 ﻿using Application.DTOs;
+using Application.Services.Interfaces;
 using AutoMapper;
 using Domain.Entities;
 using Domain.Interfaces;
@@ -17,6 +18,12 @@ public class BookingService : GenericService<Booking, BookingDto>, IBookingServi
     public async Task<IEnumerable<BookingDto>> GetByUserIdAsync(string userId)
     {
         var bookings = await ((IBookingRepository)_repository).GetByUserIdAsync(userId);
+        return _mapper.Map<IEnumerable<BookingDto>>(bookings);
+    }
+
+    public async Task<IEnumerable<BookingDto>> GetByRoomIdAsync(int roomId)
+    {
+        var bookings = await((IBookingRepository)_repository).GetByRoomIdAsync(roomId);
         return _mapper.Map<IEnumerable<BookingDto>>(bookings);
     }
 }

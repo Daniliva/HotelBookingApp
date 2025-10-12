@@ -1,4 +1,4 @@
-﻿@using Domain.Entities
+﻿@using Microsoft.AspNetCore.Mvc.TagHelpers
 @model IEnumerable<Application.DTOs.RoomDto>?
 @{
     ViewData["Title"] = "Rooms";
@@ -8,19 +8,54 @@
 {
     <button type="button" class="btn btn-primary" id="showCreateRoomModal"><i class="bi bi-plus-circle"></i> Create New</button>
 }
-<div class="row">
+@if (ViewBag.HotelName != null)
+{
+    <p>Rooms for Hotel: @ViewBag.HotelName</p>
+}
+<div class="card mb-3">
+    <div class="card-body">
+        <h5 class="card-title">Search Rooms</h5>
+        <form id="searchRoomsForm">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">City</label>
+                    <input type="text" name="city" class="form-control" required />
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Check In Date</label>
+                    <input type="date" name="checkIn" class="form-control" required />
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Check Out Date</label>
+                    <input type="date" name="checkOut" class="form-control" required />
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> Search</button>
+            <button type="button" class="btn btn-secondary" id="clearSearchForm"><i class="bi bi-x-circle"></i> Clear</button>
+        </form>
+    </div>
+</div>
+<div class="row" id="roomsContainer">
     @foreach (var item in Model)
     {
         <div class="col-md-4">
             <div class="card mb-4 shadow-sm">
                 <div class="card-body">
-                    <h5 class="card-title">Room @item.Id</h5>
-                    <p class="card-text">Price: @item.PricePerNight, Capacity: @item.Capacity, Hotel: @item.HotelId</p>
+                    <h5 class="card-title">Room at <span id="hotelName_@item.HotelId">Loading...</span></h5>
+                    <p class="card-text">Price: $@item.PricePerNight/night</p>
+                    <p class="card-text">Capacity: @item.Capacity</p>
+                    <p class="card-text">Hotel: <span id="hotelName_@item.HotelId">Loading...</span></p>
                     <div class="d-flex justify-content-between align-items-center">
+                        @if (User.IsInRole("Client") || User.IsInRole("Admin"))
+                        {
+                            <button class="btn btn-success book-room" data-id="@item.Id" data-roomname="Room at [Hotel Name]" data-bs-toggle="modal" data-bs-target="#createBookingModal"><i class="bi bi-calendar-check"></i> Book</button>
+                        }
                         @if (User.IsInRole("Admin"))
                         {
-                            <button class="btn btn-warning edit-room" data-id="@item.Id"><i class="bi bi-pencil-square"></i> Edit</button>
-                            <button class="btn btn-danger delete-room" data-id="@item.Id"><i class="bi bi-trash"></i> Delete</button>
+                            <button class="btn btn-warning edit-room" data-id="@item.Id" data-bs-toggle="modal" data-bs-target="#editRoomModal"><i class="bi bi-pencil-square"></i> Edit</button>
+                            <button class="btn btn-danger delete-room" data-id="@item.Id" data-bs-toggle="modal" data-bs-target="#deleteRoomModal"><i class="bi bi-trash"></i> Delete</button>
+                            <button class="btn btn-info view-bookings" data-id="@item.Id" data-bs-toggle="modal" data-bs-target="#viewBookingsModal"><i class="bi bi-list"></i> View Bookings</button>
+                            <button class="btn btn-info hotel-details" data-id="@item.HotelId" data-bs-toggle="modal" data-bs-target="#detailsHotelModal"><i class="bi bi-building"></i> Hotel Info</button>
                         }
                     </div>
                 </div>
@@ -28,27 +63,35 @@
         </div>
     }
 </div>
+
+<!-- Include Modal Container (empty initially, populated by JS) -->
 <div id="modalContainer"></div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
     <script>
         $(document).ready(function () {
+            // Load hotel names on page load
+            @foreach (var item in Model)
+            {
+                    @:$.get('/Room/GetHotelName?hotelId=@item.HotelId', function (data) {
+                    @:$('#hotelName_@item.HotelId').text(data.name);
+                    @:$('.book-room[data-id="@item.Id"]').attr('data-roomname', 'Room at ' + data.name);
+                    @:});
+            }
+
+            // Function to load modal
+            function loadModal(url, modalId) {
+                $('#modalContainer').empty();
+                $.get(url, function (data) {
+                    $('#modalContainer').html(data);
+                    $(modalId).modal('show');
+                });
+            }
+
             // Load Create Modal
             $('#showCreateRoomModal').on('click', function () {
-                $.get('/Room/CreateModal', function (data) {
-                    $('#modalContainer').html(data);
-                    $('#createRoomModal').modal('show');
-                });
-            });
-
-            // Load Edit Modal
-            $('.edit-room').on('click', function () {
-                var id = $(this).data('id');
-                $.get('/Room/EditModal?id=' + id, function (data) {
-                    $('#modalContainer').html(data);
-                    $('#editRoomModal').modal('show');
-                });
+                loadModal('/Room/CreateModal', '#createRoomModal');
             });
 
             // Handle Create Form Submission
@@ -65,8 +108,17 @@
                         } else {
                             alert(response.errors.join('\n'));
                         }
+                    },
+                    error: function () {
+                        alert('Error creating room.');
                     }
                 });
+            });
+
+            // Load Edit Modal
+            $(document).on('click', '.edit-room', function () {
+                var id = $(this).data('id');
+                loadModal('/Room/EditModal?id=' + id, '#editRoomModal');
             });
 
             // Handle Edit Form Submission
@@ -84,17 +136,17 @@
                         } else {
                             alert(response.errors.join('\n'));
                         }
+                    },
+                    error: function () {
+                        alert('Error editing room.');
                     }
                 });
             });
 
-            // Load and Handle Delete Modal
-            $('.delete-room').on('click', function () {
+            // Load Delete Modal
+            $(document).on('click', '.delete-room', function () {
                 var id = $(this).data('id');
-                $.get('/Room/Delete?id=' + id, function (data) {
-                    $('#modalContainer').html(data);
-                    $('#deleteRoomModal').modal('show');
-                });
+                loadModal('/Room/DeleteModal?id=' + id, '#deleteRoomModal');
             });
 
             // Handle Delete Form Submission
@@ -108,14 +160,122 @@
                         if (response.success) {
                             $('#deleteRoomModal').modal('hide');
                             location.reload();
+                        } else {
+                            alert('Error deleting room.');
                         }
+                    },
+                    error: function () {
+                        alert('Error deleting room.');
                     }
                 });
             });
 
+            // Load View Bookings Modal
+            $(document).on('click', '.view-bookings', function () {
+                var id = $(this).data('id');
+                loadModal('/Room/ViewBookingsForRoom?roomId=' + id, '#viewBookingsModal');
+            });
+
+            // Load Hotel Details Modal
+            $(document).on('click', '.hotel-details', function () {
+                var id = $(this).data('id');
+                loadModal('/Hotel/DetailsModal?id=' + id, '#detailsHotelModal');
+            });
+
+            // Handle Booking Modal
+            $(document).on('click', '.book-room', function () {
+                var id = $(this).data('id');
+                var roomName = $(this).data('roomname');
+                var checkIn = $('#searchRoomsForm input[name="checkIn"]').val();
+                var checkOut = $('#searchRoomsForm input[name="checkOut"]').val();
+                var city = $('#searchRoomsForm input[name="city"]').val();
+                if (checkIn && checkOut && new Date(checkIn) >= new Date(checkOut)) {
+                    alert('Check-in date must be before check-out date.');
+                    return;
+                }
+                var url = '/Booking/CreateModal?roomId=' + id + (city ? '&city=' + encodeURIComponent(city) : '') + (checkIn ? '&checkIn=' + checkIn : '') + (checkOut ? '&checkOut=' + checkOut : '');
+                loadModal(url, '#createBookingModal', function () {
+                    $('#createBookingModal input[name="RoomId"]').val(id);
+                    $('#createBookingModal p').text('Booking for ' + roomName);
+                });
+            });
+
+            // Handle Booking Form Submission
+            $(document).on('submit', '#createBookingForm', function (e) {
+                e.preventDefault();
+                $.ajax({
+                    url: '/Booking/Create',
+                    type: 'POST',
+                    data: $(this).serialize(),
+                    success: function (response) {
+                        if (response.success) {
+                            $('#createBookingModal').modal('hide');
+                            location.reload();
+                        } else {
+                            alert(response.errors.join('\n'));
+                        }
+                    },
+                    error: function () {
+                        alert('Error creating booking.');
+                    }
+                });
+            });
+
+            // Handle Search Form Submission
+            $('#searchRoomsForm').on('submit', function (e) {
+                e.preventDefault();
+                var city = $('input[name="city"]', this).val().trim();
+                var checkIn = $('input[name="checkIn"]', this).val();
+                var checkOut = $('input[name="checkOut"]', this).val();
+                if (!city || !checkIn || !checkOut || new Date(checkIn) >= new Date(checkOut)) {
+                    alert('Please provide a valid city and ensure check-in date is before check-out date.');
+                    return;
+                }
+                $.ajax({
+                    url: '/Room/Search',
+                    type: 'GET',
+                    data: { city: city, checkIn: checkIn, checkOut: checkOut },
+                    success: function (response) {
+                        if (response.success) {
+                            $('#roomsContainer').empty();
+                            response.rooms.forEach(function (room) {
+                                $('#roomsContainer').append(`
+                                    <div class="col-md-4">
+                                        <div class="card mb-4 shadow-sm">
+                                            <div class="card-body">
+                                                <h5 class="card-title">Room at ${room.hotelName}</h5>
+                                                <p class="card-text">Price: $${room.pricePerNight}/night</p>
+                                                <p class="card-text">Capacity: ${room.capacity}</p>
+                                                <p class="card-text">Hotel: ${room.hotelName}</p>
+                                                <div class="d-flex justify-content-between align-items-center">
+                                                    <button class="btn btn-success book-room" data-id="${room.id}" data-roomname="Room at ${room.hotelName}" data-bs-toggle="modal" data-bs-target="#createBookingModal"><i class="bi bi-calendar-check"></i> Book</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>`);
+                            });
+                        } else {
+                            alert(response.errors.join('\n'));
+                        }
+                    },
+                    error: function () {
+                        alert('Error searching rooms.');
+                    }
+                });
+            });
+
+            // Handle Clear Search Form
+            $('#clearSearchForm').on('click', function () {
+                $('#searchRoomsForm')[0].reset();
+                location.reload();
+            });
+
             // Clean up modals on hide
-            $('.modal').on('hidden.bs.modal', function () {
+            $(document).on('hidden.bs.modal', '.modal', function () {
                 $(this).remove();
+                $('#modalContainer').empty();
+                $('.modal-backdrop').remove();
+                $('body').removeClass('modal-open').css('padding-right', '');
             });
         });
     </script>

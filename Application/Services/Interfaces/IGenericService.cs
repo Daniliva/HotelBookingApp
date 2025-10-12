@@ -1,4 +1,4 @@
-﻿namespace Application.Services;
+﻿namespace Application.Services.Interfaces;
 
 public interface IGenericService<TDto> where TDto : class
 {

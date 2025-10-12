@@ -1,0 +1,27 @@
+﻿@using Domain.Entities
+@model Application.DTOs.BookingDto
+<div class="modal fade" id="detailsBookingModal" tabindex="-1" aria-labelledby="detailsBookingModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="detailsBookingModalLabel">Booking Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                @if (User.IsInRole("Admin"))
+                {
+                    <p><strong>Booking ID:</strong> @Model.Id</p>
+                }
+                <p><strong>Room:</strong> Room at @ViewBag.HotelName</p>
+                <p><strong>Check In Date:</strong> @Model.CheckInDate.ToString("yyyy-MM-dd")</p>
+                <p><strong>Check Out Date:</strong> @Model.CheckOutDate.ToString("yyyy-MM-dd")</p>
+                @if (ViewBag.RoomDetails != null)
+                {
+                    <p><strong>Price per Night:</strong> $@ViewBag.RoomDetails.PricePerNight</p>
+                    <p><strong>Capacity:</strong> @ViewBag.RoomDetails.Capacity</p>
+                }
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>

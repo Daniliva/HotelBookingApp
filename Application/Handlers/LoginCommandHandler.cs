@@ -1,6 +1,6 @@
 ﻿using Application.Commands;
 using Application.DTOs;
-using Application.Services;
+using Application.Services.Interfaces;
 using MediatR;
 
 namespace Application.Handlers;

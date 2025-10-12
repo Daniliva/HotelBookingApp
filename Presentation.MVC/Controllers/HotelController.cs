@@ -1,5 +1,5 @@
 using Application.DTOs;
-using Application.Services;
+using Application.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Caching.Memory;
@@ -13,12 +13,14 @@ namespace Presentation.MVC.Controllers
         private readonly IHotelService _hotelService;
         private readonly IMemoryCache _cache;
         private readonly ILogger<HotelController> _logger;
+        private readonly IRoomService _roomService;
 
-        public HotelController(IHotelService hotelService, IMemoryCache cache, ILogger<HotelController> logger)
+        public HotelController(IHotelService hotelService, IMemoryCache cache, ILogger<HotelController> logger, IRoomService roomService)
         {
             _hotelService = hotelService;
             _cache = cache;
             _logger = logger;
+            _roomService = roomService;
         }
 
         public async Task<IActionResult> Index()
@@ -80,7 +82,8 @@ namespace Presentation.MVC.Controllers
         public async Task<IActionResult> Delete(int id)
         {
             var hotelDto = await _hotelService.GetByIdAsync(id);
-            if (hotelDto == null) return NotFound();
+            if (hotelDto == null)
+                return NotFound();
             return PartialView("_DeleteModal", hotelDto);
         }
 
@@ -92,6 +95,14 @@ namespace Presentation.MVC.Controllers
             _cache.Remove("HotelsList");
             _logger.LogInformation("Hotel deleted: {HotelId}", id);
             return Json(new { success = true });
+        }
+        public async Task<IActionResult> DetailsModal(int id)
+        {
+            var hotelDto = await _hotelService.GetByIdAsync(id);
+            if (hotelDto == null) return NotFound();
+            var rooms = await _roomService.GetRoomsByHotelIdAsync(id); 
+            ViewBag.Rooms = rooms;
+            return PartialView("_DetailsModal", hotelDto);
         }
     }
 }

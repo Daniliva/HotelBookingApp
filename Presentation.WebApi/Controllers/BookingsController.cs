@@ -13,7 +13,7 @@ namespace Presentation.WebApi.Controllers;
 public class BookingsController : ControllerBase
 {
     private readonly IMediator _mediator;
-    private readonly IBookingRepository _bookingRepo; // Äëÿ GetByUserIdAsync
+    private readonly IBookingRepository _bookingRepo; 
 
     public BookingsController(IMediator mediator, IBookingRepository bookingRepo)
     {

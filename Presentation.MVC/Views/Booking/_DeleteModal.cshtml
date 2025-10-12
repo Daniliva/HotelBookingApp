@@ -8,7 +8,14 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <p>Are you sure you want to delete the booking for Room @Model.RoomId?</p>
+                @if (User.IsInRole("Admin"))
+                {
+                    <p>Are you sure you want to delete Booking @Model.Id for Room at @ViewBag.HotelName?</p>
+                }
+                else
+                {
+                    <p>Are you sure you want to delete this booking for Room at @ViewBag.HotelName?</p>
+                }
                 <form id="deleteBookingForm">
                     <input type="hidden" name="Id" value="@Model.Id" />
                     <button type="submit" class="btn btn-danger">Delete</button>

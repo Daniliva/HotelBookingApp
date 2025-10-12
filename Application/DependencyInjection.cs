@@ -1,5 +1,6 @@
 ﻿using Application.Mapping;
 using Application.Services;
+using Application.Services.Interfaces;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 namespace Application;
@@ -12,6 +13,8 @@ public static class DependencyInjection
         services.AddScoped<IHotelService, HotelService>();
         services.AddScoped<IRoomService, RoomService>();
         services.AddScoped<IBookingService, BookingService>();
+
+        services.AddScoped<IAuthService, AuthService>();
         return services;
     }
 }

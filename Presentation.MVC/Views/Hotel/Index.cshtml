@@ -1,4 +1,4 @@
-﻿@using Domain.Entities
+﻿@using Microsoft.AspNetCore.Mvc.TagHelpers
 @model IEnumerable<Application.DTOs.HotelDto>?
 @{
     ViewData["Title"] = "Hotels";
@@ -18,6 +18,7 @@
                     <p class="card-text">@item.Address</p>
                     <div class="d-flex justify-content-between align-items-center">
                         <a asp-controller="Room" asp-action="Index" asp-route-hotelId="@item.Id" class="btn btn-primary"><i class="bi bi-door-open"></i> View Rooms</a>
+                        <button class="btn btn-info details-hotel" data-id="@item.Id" data-bs-toggle="modal" data-bs-target="#detailsHotelModal"><i class="bi bi-info-circle"></i> Details</button>
                         @if (User.IsInRole("Admin"))
                         {
                             <button class="btn btn-warning edit-hotel" data-id="@item.Id"><i class="bi bi-pencil-square"></i> Edit</button>
@@ -37,21 +38,30 @@
     <partial name="_ValidationScriptsPartial" />
     <script>
         $(document).ready(function () {
+            // Function to load modal
+            function loadModal(url, modalId) {
+                $('#modalContainer').empty();
+                $.get(url, function (data) {
+                    $('#modalContainer').html(data);
+                    $(modalId).modal('show');
+                });
+            }
+
             // Load Create Modal
             $('#showCreateHotelModal').on('click', function () {
-                $.get('/Hotel/CreateModal', function (data) {
-                    $('#modalContainer').html(data);
-                    $('#createHotelModal').modal('show');
-                });
+                loadModal('/Hotel/CreateModal', '#createHotelModal');
+            });
+
+            // Load Details Modal
+            $(document).on('click', '.details-hotel', function () {
+                var id = $(this).data('id');
+                loadModal('/Hotel/DetailsModal?id=' + id, '#detailsHotelModal');
             });
 
             // Load Edit Modal
-            $('.edit-hotel').on('click', function () {
+            $(document).on('click', '.edit-hotel', function () {
                 var id = $(this).data('id');
-                $.get('/Hotel/EditModal?id=' + id, function (data) {
-                    $('#modalContainer').html(data);
-                    $('#editHotelModal').modal('show');
-                });
+                loadModal('/Hotel/EditModal?id=' + id, '#editHotelModal');
             });
 
             // Handle Create Form Submission
@@ -68,6 +78,9 @@
                         } else {
                             alert(response.errors.join('\n'));
                         }
+                    },
+                    error: function () {
+                        alert('Error creating hotel.');
                     }
                 });
             });
@@ -87,17 +100,17 @@
                         } else {
                             alert(response.errors.join('\n'));
                         }
+                    },
+                    error: function () {
+                        alert('Error editing hotel.');
                     }
                 });
             });
 
-            // Load and Handle Delete Modal
-            $('.delete-hotel').on('click', function () {
+            // Load Delete Modal
+            $(document).on('click', '.delete-hotel', function () {
                 var id = $(this).data('id');
-                $.get('/Hotel/Delete?id=' + id, function (data) {
-                    $('#modalContainer').html(data);
-                    $('#deleteHotelModal').modal('show');
-                });
+                loadModal('/Hotel/Delete?id=' + id, '#deleteHotelModal');
             });
 
             // Handle Delete Form Submission
@@ -111,14 +124,20 @@
                         if (response.success) {
                             $('#deleteHotelModal').modal('hide');
                             location.reload();
+                        } else {
+                            alert('Error deleting hotel.');
                         }
+                    },
+                    error: function () {
+                        alert('Error deleting hotel.');
                     }
                 });
             });
 
             // Clean up modals on hide
-            $('.modal').on('hidden.bs.modal', function () {
+            $(document).on('hidden.bs.modal', '.modal', function () {
                 $(this).remove();
+                $('#modalContainer').empty();
             });
         });
     </script>
