@@ -3,7 +3,6 @@ using Application.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Caching.Memory;
-using System.Threading.Tasks;
 
 namespace Presentation.MVC.Controllers
 {

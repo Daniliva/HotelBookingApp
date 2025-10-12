@@ -10,11 +10,11 @@
                 {
                     @if (User.IsInRole("Admin"))
                     {
-                        <p>Booking for Room @ViewBag.DefaultRoom.Id at @ViewBag.HotelName ($@ViewBag.DefaultRoom.PricePerNight/night, Capacity: @ViewBag.DefaultRoom.Capacity)</p>
+                        <p>Booking for Room @ViewBag.DefaultRoom.Id at @ViewBag.HotelName ($@ViewBag.DefaultRoom.PricePerNight.ToString("F2")/night, Capacity: @ViewBag.DefaultRoom.Capacity)</p>
                     }
                     else
                     {
-                        <p>Booking for Room at @ViewBag.HotelName ($@ViewBag.DefaultRoom.PricePerNight/night, Capacity: @ViewBag.DefaultRoom.Capacity)</p>
+                        <p>Booking for Room at @ViewBag.HotelName ($@ViewBag.DefaultRoom.PricePerNight.ToString("F2")/night, Capacity: @ViewBag.DefaultRoom.Capacity)</p>
                     }
                 }
                 <form id="createBookingForm">

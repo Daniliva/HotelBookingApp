@@ -13,9 +13,9 @@
                 <p><strong>Description:</strong> @Model.Description</p>
                 <h6>Rooms:</h6>
                 <ul>
-                    @foreach (var room in ViewBag.Rooms as IEnumerable<RoomDto>)
+                    @foreach (var room in (ViewBag.Rooms as IEnumerable<RoomDto>)!)
                     {
-                        <li>Room @room.Id - Price: @room.PricePerNight, Capacity: @room.Capacity</li>
+                        <li>Room @room.Id - Price: @room.PricePerNight.ToString("F2"), Capacity: @room.Capacity</li>
                     }
                 </ul>
             </div>

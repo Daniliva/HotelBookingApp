@@ -74,8 +74,7 @@ namespace Presentation.MVC
                 foreach (var role in roles)
                     if (!await roleManager.RoleExistsAsync(role))
                         await roleManager.CreateAsync(new AppRole { Name = role, Description = $"{role} role" });
-
-                // Default user
+                
                 var defaultUser = await userManager.FindByEmailAsync("admin@hotel.com");
                 if (defaultUser == null)
                 {

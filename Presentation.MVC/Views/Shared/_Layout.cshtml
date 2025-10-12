@@ -39,6 +39,12 @@
                             <li class="nav-item">
                                 <a class="nav-link " asp-controller="Auth" asp-action="Logout"><i class="bi bi-box-arrow-right"></i> Logout</a>
                             </li>
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link " asp-controller="Stats" asp-action="Index"><i class="bi bi-bar-chart"></i> Stats</a>
+                                </li>
+                            }
                         }
                         else
                         {
@@ -81,7 +87,6 @@
 </html>
 
 <script>
-    // Theme toggle
     document.addEventListener('DOMContentLoaded', function () {
         const html = document.documentElement;
         const toggle = document.getElementById('themeToggle');

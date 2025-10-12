@@ -1,17 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Application.Services;
-using Domain.Interfaces;
+﻿using Domain.Interfaces;
 using Infrastructure.Data;
 using Infrastructure.Repositories;
-using Infrastructure.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
 using Serilog;
 namespace Infrastructure
 {
@@ -25,14 +17,8 @@ namespace Infrastructure
             services.AddScoped<IRoomRepository, RoomRepository>();
             services.AddScoped<IHotelRepository, HotelRepository>();
             services.AddScoped<IBookingRepository, BookingRepository>();
-       
-            services.AddScoped<StatsService>();
 
-
-     
             services.AddMemoryCache();
-
-        
             Log.Logger = new LoggerConfiguration()
                 .WriteTo.File("logs/hotelbooking-.log", rollingInterval: RollingInterval.Day)
                 .CreateLogger();

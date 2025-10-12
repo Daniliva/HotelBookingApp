@@ -1,14 +1,9 @@
 using Domain.Entities;
 using Domain.Interfaces;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Caching.Memory;
 using Presentation.MVC.Models;
-using System;
-using System.Collections.Generic;
 using System.Diagnostics;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace Presentation.MVC.Controllers
 {
@@ -33,8 +28,7 @@ namespace Presentation.MVC.Controllers
         {
             _logger.LogInformation("Home dashboard accessed at {Time}", DateTime.Now);
             var model = new DashboardViewModel();
-
-            // Cache visit count
+            
             if (!_cache.TryGetValue("HomeVisitCount", out int visitCount))
             {
                 visitCount = 1;
@@ -46,8 +40,7 @@ namespace Presentation.MVC.Controllers
                 _cache.Set("HomeVisitCount", visitCount, TimeSpan.FromMinutes(30));
             }
             model.VisitCount = visitCount;
-
-            // Cache hotel count
+            
             var hotelCacheKey = "HotelCount";
             if (!_cache.TryGetValue(hotelCacheKey, out int hotelCount))
             {
@@ -55,8 +48,7 @@ namespace Presentation.MVC.Controllers
                 _cache.Set(hotelCacheKey, hotelCount, TimeSpan.FromMinutes(15));
             }
             model.HotelCount = hotelCount;
-
-            // Cache room count
+            
             var roomCacheKey = "RoomCount";
             if (!_cache.TryGetValue(roomCacheKey, out int roomCount))
             {
@@ -64,8 +56,7 @@ namespace Presentation.MVC.Controllers
                 _cache.Set(roomCacheKey, roomCount, TimeSpan.FromMinutes(15));
             }
             model.RoomCount = roomCount;
-
-            // Cache booking count based on role
+            
             var bookingCacheKey = "BookingCount_" + (User.IsInRole("Admin") ? "Admin" : User.Identity?.Name);
             if (!_cache.TryGetValue(bookingCacheKey, out int bookingCount))
             {
@@ -87,12 +78,10 @@ namespace Presentation.MVC.Controllers
                 _cache.Set(bookingCacheKey, bookingCount, TimeSpan.FromMinutes(15));
             }
             model.BookingCount = bookingCount;
-
-            // Simple booking trend (last 7 days, dummy data for now)
             var trendCacheKey = "BookingTrend";
             if (!_cache.TryGetValue(trendCacheKey, out List<int> bookingTrend))
             {
-                bookingTrend = Enumerable.Range(0, 7).Select(i => new Random().Next(1, 10)).ToList(); // Mock data
+                bookingTrend = Enumerable.Range(0, 7).Select(i => new Random().Next(1, 10)).ToList(); 
                 _cache.Set(trendCacheKey, bookingTrend, TimeSpan.FromMinutes(30));
             }
             model.BookingTrend = bookingTrend;

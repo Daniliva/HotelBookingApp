@@ -9,6 +9,10 @@
     <button type="button" class="btn btn-primary" id="showCreateBookingModal"><i class="bi bi-plus-circle"></i> Create New</button>
 }
 <div class="row">
+
+    @{
+        System.Diagnostics.Debug.Assert(Model != null, nameof(Model) + " != null");
+    }
     @foreach (var item in Model)
     {
         <div class="col-md-4">

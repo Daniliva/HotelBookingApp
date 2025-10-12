@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Caching.Memory;
 using System.Security.Claims;
-using System.Threading.Tasks;
 
 namespace Presentation.MVC.Controllers
 {
@@ -51,7 +50,7 @@ namespace Presentation.MVC.Controllers
             return View(bookings);
         }
 
-        public async Task<IActionResult> CreateModal(int? roomId = null, string city = null, DateTime? checkIn = null, DateTime? checkOut = null)
+        public async Task<IActionResult> CreateModal(int? roomId = null, string city = null!, DateTime? checkIn = null, DateTime? checkOut = null)
         {
             var model = new BookingDto();
             RoomDto defaultRoom = null;
@@ -93,8 +92,6 @@ namespace Presentation.MVC.Controllers
             }));
             if (!rooms.Any() && defaultRoom != null)
             {
-                // Ensure default room is included if no other rooms are available
-  
                 var hotel = _hotelService.GetByIdAsync(defaultRoom.HotelId).Result;
                 ViewBag.RoomOptions = new[]
                 {
@@ -188,7 +185,7 @@ namespace Presentation.MVC.Controllers
             if (bookingDto == null) return NotFound();
             var room = await _roomService.GetByIdAsync(bookingDto.RoomId);
             ViewBag.HotelName = (await _hotelService.GetByIdAsync(room.HotelId))?.Name ?? "Unknown Hotel";
-            ViewBag.RoomDetails = room != null ? new { PricePerNight = room.PricePerNight, Capacity = room.Capacity } : null;
+            ViewBag.RoomDetails = room != null ? new { PricePerNight = room.PricePerNight.ToString("F2"), Capacity = room.Capacity } : null;
             return PartialView("_DetailsModal", bookingDto);
         }
     }

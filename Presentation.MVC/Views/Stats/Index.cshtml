@@ -1,0 +1,57 @@
+@using Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    ViewData["Title"] = "Statistics";
+}
+<h2>Statistics <i class="bi bi-bar-chart"></i></h2>
+<div class="card mb-3">
+    <div class="card-body">
+        <h5 class="card-title">Filter Statistics</h5>
+        <form asp-action="Index" method="post">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Start Date</label>
+                    <input type="date" name="startDate" class="form-control" value="@ViewBag.StartDate" required />
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">End Date</label>
+                    <input type="date" name="endDate" class="form-control" value="@ViewBag.EndDate" required />
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> Filter</button>
+        </form>
+    </div>
+</div>
+@if (ViewBag.Stats != null)
+{
+    <div class="card mb-3">
+        <div class="card-body">
+            <h5 class="card-title">Booking Statistics</h5>
+            <p>Total Bookings: @ViewBag.Stats.BookingCount</p>
+            <p>Total Revenue: $@ViewBag.Stats.TotalRevenue</p>
+            <p>Room Occupancy Rate: @ViewBag.Stats.OccupancyRate.ToString("F2")%</p>
+            <h6>Top 5 Hotels by Bookings</h6>
+            <ul>
+                @foreach (var hotel in ViewBag.Stats.TopHotels)
+                {
+                    <li>@hotel.HotelName: @hotel.BookingCount bookings</li>
+                }
+            </ul>
+        </div>
+    </div>
+}
+<div id="modalContainer"></div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        $(document).ready(function () {
+            // Clean up modals on hide
+            $(document).on('hidden.bs.modal', '.modal', function () {
+                $(this).remove();
+                $('#modalContainer').empty();
+                $('.modal-backdrop').remove();
+                $('body').removeClass('modal-open').css('padding-right', '');
+            });
+        });
+    </script>
+}

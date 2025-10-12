@@ -9,7 +9,27 @@ services:
     environment:
       MYSQL_DATABASE: HotelBookingDb
       MYSQL_ROOT_PASSWORD: root
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - '8080:8080'
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Server=db;Port=3306;Database=HotelBookingDb;User=root;Password=root;
+      - Jwt__Issuer=https://localhost:8080
+      - Jwt__Audience=https://localhost:8080
+      - Jwt__Key=YourSecretKeyHereAtLeast32CharactersLong
 
 volumes:
   db-data:
