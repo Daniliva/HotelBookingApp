@@ -1,9 +1,10 @@
 ﻿using Application.DTOs;
 
-namespace Application.Services.Interfaces;
-
-public interface IAuthService
+namespace Application.Services.Interfaces
 {
-    Task<AuthResponseDto> RegisterAsync(RegisterDto dto);
-    Task<AuthResponseDto> LoginAsync(LoginDto dto);
+    public interface IAuthService
+    {
+        Task<AuthResponseDto> RegisterAsync(RegisterDto dto);
+        Task<AuthResponseDto> LoginAsync(LoginDto dto);
+    }
 }

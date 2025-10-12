@@ -2,8 +2,8 @@
 using AutoMapper;
 using Domain.Entities;
 
-namespace Application.Mapping;
-
+namespace Application.Mapping
+{
     public class MappingProfile : Profile
     {
         public MappingProfile()
@@ -16,5 +16,5 @@ namespace Application.Mapping;
                 .ForMember(dest => dest.Email, opt => opt.MapFrom(src => src.Email))
                 .ForMember(dest => dest.FullName, opt => opt.MapFrom(src => src.FullName));
         }
+    }
 }
-

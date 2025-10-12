@@ -1,12 +1,13 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace Application.DTOs;
-
-public class AuthResponseDto
+namespace Application.DTOs
 {
-    [Display(Name = "Token")]
-    public string Token { get; set; } = string.Empty;
+    public class AuthResponseDto
+    {
+        [Display(Name = "Token")]
+        public string Token { get; set; } = string.Empty;
 
-    [Display(Name = "Message")]
-    public string Message { get; set; } = string.Empty;
+        [Display(Name = "Message")]
+        public string Message { get; set; } = string.Empty;
+    }
 }

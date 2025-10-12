@@ -1,8 +1,9 @@
 ﻿using Domain.Entities;
 
-namespace Domain.Interfaces;
-
-public interface IRoomRepository : IRepository<Room>
+namespace Domain.Interfaces
 {
-    Task<IEnumerable<Room>> GetRoomsByHotelIdAsync(int hotelId);
+    public interface IRoomRepository : IRepository<Room>
+    {
+        Task<IEnumerable<Room>> GetRoomsByHotelIdAsync(int hotelId);
+    }
 }

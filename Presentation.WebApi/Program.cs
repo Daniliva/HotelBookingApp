@@ -88,10 +88,10 @@ namespace Presentation.WebApi
             {
                 var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<AppRole>>();
                 var roles = new[] { "Client", "Admin" };
-                 foreach (var role in roles)
-                  if (! await roleManager.RoleExistsAsync(role))
+                foreach (var role in roles)
+                    if (! await roleManager.RoleExistsAsync(role))
                     {
-                       await roleManager.CreateAsync(new AppRole { Name = role, Description = $"{role} role" });
+                        await roleManager.CreateAsync(new AppRole { Name = role, Description = $"{role} role" });
                     }
             }
             await app.RunAsync();

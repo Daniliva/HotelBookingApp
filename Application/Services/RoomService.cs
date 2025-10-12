@@ -4,15 +4,16 @@ using Domain.Entities;
 using Domain.Interfaces;
 using Application.Services.Interfaces;
 
-namespace Application.Services;
-
-public class RoomService : GenericService<Room, RoomDto>, IRoomService
+namespace Application.Services
 {
-    public RoomService(IRoomRepository roomRepo, IMapper mapper) : base(roomRepo, mapper) { }
-    public async Task<IEnumerable<RoomDto>> GetRoomsByHotelIdAsync(int hotelId)
+    public class RoomService : GenericService<Room, RoomDto>, IRoomService
     {
-        var rooms = await _repository.GetAllAsync();
-        var filteredRooms = rooms.Where(r => r.HotelId == hotelId);
-        return _mapper.Map<IEnumerable<RoomDto>>(filteredRooms);
+        public RoomService(IRoomRepository roomRepo, IMapper mapper) : base(roomRepo, mapper) { }
+        public async Task<IEnumerable<RoomDto>> GetRoomsByHotelIdAsync(int hotelId)
+        {
+            var rooms = await _repository.GetAllAsync();
+            var filteredRooms = rooms.Where(r => r.HotelId == hotelId);
+            return _mapper.Map<IEnumerable<RoomDto>>(filteredRooms);
+        }
     }
 }

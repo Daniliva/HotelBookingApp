@@ -1,6 +1,8 @@
 ﻿using Microsoft.AspNetCore.Identity;
-namespace Domain.Entities;
-public class AppUser : IdentityUser
+namespace Domain.Entities
 {
-    public string FullName { get; set; } = string.Empty;
+    public class AppUser : IdentityUser
+    {
+        public string FullName { get; set; } = string.Empty;
+    }
 }
